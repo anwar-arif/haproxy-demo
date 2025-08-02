@@ -1,0 +1,53 @@
+services:
+  # HAProxy Load Balancer
+  haproxy:
+    image: haproxy:2.8-alpine
+    container_name: haproxy
+    ports:
+      - "80:80"      # Main application port
+      - "8404:8404"  # HAProxy stats page
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      - backend1
+      - backend2
+      - backend3
+    networks:
+      - demo-network
+
+  # Backend Server 1
+  backend1:
+    build:
+      context: "./backend"
+    container_name: backend1
+    environment:
+      - SERVER_ID=server-1
+      - PORT=8080
+    networks:
+      - demo-network
+
+  # Backend Server 2
+  backend2:
+    build:
+      context: "./backend"
+    container_name: backend2
+    environment:
+      - SERVER_ID=server-2
+      - PORT=8080
+    networks:
+      - demo-network
+
+  # Backend Server 3
+  backend3:
+    build:
+      context: "./backend"
+    container_name: backend3
+    environment:
+      - SERVER_ID=server-3
+      - PORT=8080
+    networks:
+      - demo-network
+
+networks:
+  demo-network:
+    driver: bridge
